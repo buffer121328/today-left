@@ -15,7 +15,7 @@ final class AppState: ObservableObject {
     }()
 
     @Published var orbitalMenuOpen: Bool = false
-    @Published var orbitalFlipDown: Bool = false
+    @Published var orbitalPlacement: OrbitalPlacement = .topArc
     @Published var isHovered: Bool = false
     @Published var isDraggingPet: Bool = false
     @Published var dragTiltDegrees: Double = 0
@@ -85,10 +85,12 @@ final class AppState: ObservableObject {
     }
 
     var statusBubbleText: String? {
-        if orbitalMenuOpen { return nil }
+        if orbitalMenuOpen || isCardOpen { return nil }
         if isDraggingPet { return "呀~ 飞起来啦!" }
         if isAIWorking { return "AI 思考中... ✨" }
-        if let reactionBubble { return reactionBubble }
+        if let reactionBubble, !reactionBubble.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return reactionBubble
+        }
         if currentAction == .sleep { return nil }
         guard let counts = board?.counts else { return nil }
         if counts.drafts > 0 && counts.overdue > 0 {
